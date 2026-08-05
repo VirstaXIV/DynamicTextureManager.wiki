@@ -4,10 +4,10 @@
 
 A source is a whole piece of your character: one worn gear piece (listed by slot — head, body, hands, and so on), your **Body**, or a hair-family piece (hairstyle, tail, ears). Pieces are added and removed as a whole — everything belonging to a piece travels with it.
 
-The **Selected Sources** table lists what the dTexture edits, with three columns:
+Adding a source turns it into a **canvas** of the group. The **Canvases** table lists them with three columns:
 
-- **Source** — the piece. Click it to make it the active editing target.
-- **Based On** — the Penumbra mod the piece's files come from, or **Vanilla**. Click a mod name to open it in Penumbra.
+- **Canvas** — the piece. Click it to make it the active editing target.
+- **Source** — the Penumbra mod the piece's files come from, or **Vanilla**. Click a mod name to open it in Penumbra.
 - **Materials** — the files the piece uses. Hover for details.
 
 Edits always rebuild from the captured source files, so updates to the base mod carry over on the next build.
@@ -24,7 +24,7 @@ Click an entry in the picker to add it. Entries already in the source show **(ad
 
 ## Conflicts
 
-A **[conflict]** marker means another of your dTextures targets the same piece. Both generated mods would override the same files — only the one with the higher Penumbra priority takes effect. Hover the marker to see which dTexture it is.
+A **[conflict]** marker means another of your canvas groups targets the same piece. Both generated mods would override the same files — the enabled group with the higher priority wins. Hover the marker to see the other groups and their priorities; set this group's own **Priority** on the Generated Mod line. Within one group, conflicting pieces can't be added in the first place.
 
 ## Removing pieces
 

@@ -2,7 +2,7 @@
 
 ## Adding a piece
 
-Press **Add Hair / Tail...** in the Source section. It lists your current hairstyle, tail and (Viera) ears — the pieces colored by your hair and highlight colors. Furred tails qualify; Au Ra scale tails cannot be edited here.
+Press **Add Hair / Tail...** in the Sources section. It lists your current hairstyle, tail and (Viera) ears — the pieces colored by your hair and highlight colors. Furred tails qualify; Au Ra scale tails cannot be edited here.
 
 The panel shows your current **Hair** and **Highlights** colors, read live from your character (Glamourer changes included). If your character has highlights disabled, highlight edits stay invisible until you enable highlights at the aesthetician.
 

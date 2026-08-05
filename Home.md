@@ -4,6 +4,8 @@ Documentation for the [Dynamic Texture Manager](https://github.com/VirstaXIV/Dyn
 
 Two tracks live here: a **user guide** for people using the plugin, and **technical documentation** that fully discloses how each mechanism works, including the formulas and reverse-engineered shader facts the implementation is built on.
 
+> **Versions**: the guide tracks the **beta** channel. On stable 0.9.0 the UI still says **dTexture** where newer builds say **canvas group**, and per-group mod priority is beta-only — everything else applies to both. In the technical pages, code identifiers keep the original `DTexture` naming regardless of UI terms.
+
 ## User guide
 
 1. [[Getting Started]]

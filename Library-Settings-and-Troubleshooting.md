@@ -2,7 +2,7 @@
 
 ## The Resource Library
 
-Open it with the **Images** button on the main window's title bar. It is shared across all dTextures and has two tabs.
+Open it with the **Images** button on the main window's title bar. It is shared across all canvas groups and has two tabs.
 
 **Decals** tab:
 
@@ -18,15 +18,17 @@ Open it with the **Images** button on the main window's title bar. It is shared 
 Open with the **cog** button on the title bar:
 
 - **Auto Rebuild** — rebuild the generated mod shortly after edits, once it has been built once.
-- **Delete Mod With dTexture** — deleting a dTexture also deletes its generated mod.
+- **Delete Mod With Canvas Group** — deleting a canvas group also deletes its generated mod.
 - **Default Decal Colors** — how many colors new decals may use at most. Changeable per decal afterwards.
 - **Decal Storage** — where imported images are kept. Type a path or **Browse...**, then **Apply**; images are moved over safely. **Reset to Default** returns to the plugin config directory.
 
-The settings window also shows the Penumbra connection and any **Orphaned Generated Mods** — mods no dTexture references anymore, with **Open** and Ctrl+Click **Delete**.
+The settings window also shows the Penumbra connection and any **Orphaned Generated Mods** — mods no canvas group references anymore, with **Open** and Ctrl+Click **Delete**.
 
 ## Troubleshooting
 
-**A dTexture is grayed out in the list.** Its generated mod is disabled in Penumbra. Tick **Enabled** at the top of the panel, or enable the mod in Penumbra.
+**A canvas group is grayed out in the list.** Its generated mod is disabled in Penumbra. Tick **Enabled** at the top of the panel, or enable the mod in Penumbra.
+
+**Two canvas groups edit the same piece.** Both generated mods override the same files — the enabled group with the higher **Priority** (on the Generated Mod line) wins. The **[conflict]** marker in the Sources section shows the other groups and their priorities.
 
 **A skin decal doesn't show in game.** Worn gear covers that part of the body. Skin decals show only where skin is visible — undress the slot or pick gear that exposes it.
 

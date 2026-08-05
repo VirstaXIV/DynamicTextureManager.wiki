@@ -12,19 +12,19 @@ Dynamic Texture Manager is a companion plugin for [Penumbra](https://github.com/
 
 Want the rolling beta? Right-click the plugin in the installer and enable testing builds for it.
 
-## Your first dTexture
+## Your first canvas group
 
-A **dTexture** is one project: what to edit, its decals, and its settings. Each dTexture builds into exactly one Penumbra mod.
+A **canvas group** is one project: what to edit, its decals, and its settings. Each canvas group builds into exactly one Penumbra mod.
 
 1. Open the main window. In the left-hand list, press the **+** button, type a name, and confirm.
-2. Your new dTexture is selected and ready to edit.
+2. Your new canvas group is selected and ready to edit.
 
 ## Add a source
 
-The **Source** section picks what you edit.
+The **Sources** section picks what you edit. A source is the origin — the piece and the files it is based on; adding it makes it a **canvas** of the group.
 
 1. Press **Add Worn Gear...** — it lists the equipment you are currently wearing.
-2. Click a piece. It is added and becomes the active editing target.
+2. Click a piece. It is added as a canvas and becomes the active editing target.
 
 You can also use **Add Skin...** for your bare body, or **Add Hair / Tail...** for hair pieces.
 
