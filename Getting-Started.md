@@ -35,6 +35,8 @@ You can also use **Add Skin...** for your bare body, or **Add Hair / Tail...** f
 3. Use **Ctrl+Wheel** to resize and **Shift+Wheel** to rotate. **Right-drag** orbits the camera, **Wheel** zooms.
 4. Press **Done** when it looks right.
 
+Editing skin? **Add Fur / Scales / Pattern** generates a full-body coat instead of a stamp — see [[Fur, Scales and Skin Patterns|Fur-Scales-and-Skin-Patterns]].
+
 ## Build
 
 Press the **hammer** button at the top of the panel. This builds a real Penumbra mod and enables it — your edits now show in game.

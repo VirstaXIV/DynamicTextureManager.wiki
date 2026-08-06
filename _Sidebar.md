@@ -5,6 +5,7 @@
 - [[Getting Started]]
 - [[Sources]]
 - [[Decals]]
+- [[Fur, Scales and Skin Patterns|Fur-Scales-and-Skin-Patterns]]
 - [[Hair and the Animated Effect]]
 - [[Library, Settings and Troubleshooting|Library-Settings-and-Troubleshooting]]
 
@@ -12,6 +13,7 @@
 
 - [[Colorset Decals and the ID Map]]
 - [[Surface Projection and Decal Baking]]
+- [[The Procedural Surface Baker]]
 - [[The Composite and Build Pipeline]]
 - [[The Animated Effect]]
 - [[The 3D Preview System]]
