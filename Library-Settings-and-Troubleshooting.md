@@ -2,7 +2,7 @@
 
 ## The Resource Library
 
-Open it with the **Images** button on the main window's title bar. It is shared across all canvas groups and has two tabs.
+Open it with the **Images** button on the main window's title bar. It is shared across all canvas groups and has three tabs.
 
 **Decals** tab:
 
@@ -12,6 +12,8 @@ Open it with the **Images** button on the main window's title bar. It is shared 
 - **Delete** requires Ctrl+Click. Already-built mods keep working — they bake the pixels in — but layers referencing the deleted decal can no longer rebuild.
 
 **Effect Patterns** tab: the Animated Effect patterns — built-in ones, one read from the game, and your imports. **Import Effect Pattern...** adds an image (brightness becomes the glow; it should tile cleanly). Rename and Ctrl+Click **Delete** work like decals; built mods keep their pattern, later builds fall back to a built-in.
+
+**Marking Patterns** tab: tileable images for the coat's **Custom Image** markings ([[Fur, Scales and Skin Patterns|Fur-Scales-and-Skin-Patterns]]). **Import Pattern...** adds your own — bright areas take the highlight color — and **Add Examples** adds a few ready-made ones to start from. Rename and Ctrl+Click **Delete** work like decals; built mods keep the baked markings, later builds render unmarked until a new pattern is picked.
 
 ## Settings
 
