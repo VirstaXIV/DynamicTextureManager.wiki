@@ -1,4 +1,4 @@
-# Hair, Tails and the Animated Effect
+# Hair and the Animated Effect
 
 ## Adding a piece
 

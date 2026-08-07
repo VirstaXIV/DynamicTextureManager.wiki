@@ -2,9 +2,7 @@
 
 Documentation for the [Dynamic Texture Manager](https://github.com/VirstaXIV/DynamicTextureManager) Dalamud plugin — a Penumbra companion that stamps decals onto gear and skin, generates fur, scales and skin patterns over the body, converts hair and tails to an animated glowing effect, and builds the result as a persistent Penumbra mod.
 
-Two tracks live here: a **user guide** for people using the plugin, and **technical documentation** that fully discloses how each mechanism works, including the formulas and reverse-engineered shader facts the implementation is built on.
-
-> **Versions**: the guide tracks the **beta** channel. On stable 0.9.0 the UI still says **dTexture** where newer builds say **canvas group**; per-group mod priority, fur/scales/skin patterns and the paint tools are beta-only — everything else applies to both. In the technical pages, code identifiers keep the original `DTexture` naming regardless of UI terms.
+Two tracks live here: a **user guide** for people using the plugin, and **technical documentation** that fully discloses how each mechanism works, including the formulas and reverse-engineered shader facts the implementation is built on. In the technical pages, code identifiers keep the original `DTexture` naming even though the UI calls them canvas groups.
 
 ## User guide
 

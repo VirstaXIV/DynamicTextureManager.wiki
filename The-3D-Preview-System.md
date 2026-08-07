@@ -80,7 +80,7 @@ The same code paths produce the preview and the shipped files:
 
 ## Paint mode and baked-normal shading
 
-Two beta additions to the viewport (`DecalViewport`):
+Two additions to the viewport (`DecalViewport`):
 
 - **Paint mode** replaces the placement bindings with an editor-style tool column (brush, geodesic line tool, eraser/regrow inverse brushes, per-stroke undo/redo). Strokes are world-space dabs stored on the procedural layer — see [[The Procedural Surface Baker]] — and picking runs through `TryPickAny`, which tests the primary mesh *and* the overlay meshes, so brushes land on the head while the face renders as an overlay. The line tool paths along the mesh's welded-vertex graph (`SurfaceFlowField.GeodesicPath`) and bridges straight across mesh gaps such as the neck.
 - **Baked-normal shading**: the rasterizer perturbs its lighting normal by sampling the composited normal map through each triangle's tangent frame, so relief (a coat's **Depth**, decal normal smoothing) is visible live without building.

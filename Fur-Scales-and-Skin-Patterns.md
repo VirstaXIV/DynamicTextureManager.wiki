@@ -1,7 +1,5 @@
 # Fur, Scales and Skin Patterns
 
-> Beta channel only for now.
-
 A generated surface layer that covers the whole body and face as one continuous coat: fur combed along the body's natural flow, beveled scale plates, or skin patterns (spots, stripes, marbling). Color follows your hair, depth bakes into the normal map, and everything regenerates identically on every build.
 
 ## Adding one
@@ -11,6 +9,13 @@ A generated surface layer that covers the whole body and face as one continuous 
 3. Pick the **Type** — Fur, Scales or Skin Pattern. Each type remembers its own **Size (cm)**: strand size for fur (small values read as fur), plate size for scales, feature size for patterns.
 
 The coat covers body **and face** as one surface — patterns, markings and depth continue across the neck. Hands and feet are included; nails and other overlay parts stay untouched. Skin exposed by worn gear (false-nail gloves and similar pieces that render with the game's body material) matches automatically.
+
+## Skin Pattern shape
+
+When **Type** is set to **Skin Pattern**, two extra controls appear above Colors — these shape the base pattern itself, separate from the highlight-colored **Markings** below:
+
+- **Style** — Spots, Stripes or Marbling.
+- **Amount** — how much of the skin the pattern covers.
 
 ## Colors
 
