@@ -18,8 +18,11 @@ Two tracks live here: a **user guide** for people using the plugin, and **techni
 1. [[Colorset Decals and the ID Map]]
 2. [[Surface Projection and Decal Baking]]
 3. [[The Procedural Surface Baker]]
-4. [[The Composite and Build Pipeline]]
-5. [[The Animated Effect]]
-6. [[The 3D Preview System]]
+4. [[The Flow Field]]
+5. [[Models, UVs and Race Paths|Models,-UVs-and-Race-Paths]]
+6. [[The Composite and Build Pipeline]]
+7. [[Mod Lifecycle and Penumbra Sync]]
+8. [[The Animated Effect]]
+9. [[The 3D Preview System]]
 
 The technical pages cite the source files that implement each mechanism; the code is the authority, the pages explain it. If a page and the code disagree, the code wins — please open an issue.

@@ -19,7 +19,7 @@ color = Lerp(rows[pair * 2 + 1], rows[pair * 2], g / 255f)   // B → A as g goe
 
 Because the game samples the id map with interpolation and G continuously mixes both halves of a pair, **a pair can never hold two unrelated colors**: every edge texel renders some blend of the pair's A and B rows, and a mix of two unrelated hues is a color the art does not contain (the verified fringe failure documented on `ModGeneration/ColorRowAllocator.cs`). Two colors may share a pair only when their in-between mixes are legitimately part of the decal's look (see gradient pairs below).
 
-**Filler rows render black.** Unclaimed/unused rows in an authored colorset render black in game despite their white diffuse, so any newly claimed slot must be seeded from an authored row, never left as filler (`UI/Panels/DecalsTab.cs`, `SeedTemplateIndex`; details under "Row seeding" below).
+**Filler rows render black.** Unclaimed/unused rows in an authored colorset render black in game despite their white diffuse, so any newly claimed slot must be seeded from an authored row, never left as filler (`ModGeneration/ColorsetRowLedger.cs`, `SeedTemplateIndex`; details under "Row seeding" below).
 
 ## The ID texel encoding (`ModGeneration/IdMapTexel.cs`)
 
@@ -68,9 +68,11 @@ Candidate pairs are matched greedily by **largest luminance gap first** (a wide 
 - the gear's id map references it (**the whole pair** — its texels carry intermediate G blends between both halves, so claiming either half would recolor the garment), or
 - any half of it is claimed by another decal.
 
-Too few free pairs yields an `AllocationResult` error and the layer is disabled (`DecalsTab.ReallocateDecal`). `DecalsTab.EffectiveGearUsedPairs` subtracts the user's per-slot "Usable" overrides from the scanner result, because the scanner blocks a slot over a single referencing texel.
+Too few free pairs yields an `AllocationResult` error and the layer is disabled (`DecalsTab.ReallocateDecal`). `ColorsetRowLedger.EffectiveGearUsedPairs` subtracts the user's per-slot "Usable" overrides from the scanner result, because the scanner blocks a slot over a single referencing texel.
 
-### Row seeding and claiming (`UI/Panels/DecalsTab.cs`, `ReallocateDecal`)
+### Row seeding and claiming (`ModGeneration/ColorsetRowLedger.cs`, orchestrated by `DecalsTab.ReallocateDecal`)
+
+The ledger owns the id-map usage statistics (`EnsureIdStats`: which pairs the map references, how many texels render each row) and every claiming rule below; the decals tab only draws the controls.
 
 For each group, the claimed pair's rows get diffuse edits:
 
@@ -118,7 +120,7 @@ t = clamp(dot(pixel − c_near, c_far − c_near) / |c_far − c_near|², 0, 1)
 
 Why blend instead of snapping to the single nearest slot: anti-aliased edges and interior gradients consist of pixels *between* palette colors; snapping posterizes them into flat regions at low color counts, while the projection reproduces them as the same blend of the replacement colors. The projection is symmetric around the segment midpoint, so neighboring pixels crossing the "which color is nearest" boundary blend continuously instead of seaming. Exact palette hits return `t = 0`; a palette with fewer than two colors never blends.
 
-## Color domains: the squared colorset domain (`UI/Panels/DecalsTab.cs`)
+## Color domains: the squared colorset domain (`ModGeneration/ColorsetColorDomain.cs`)
 
 Colorset diffuse values live in the game's **squared** domain: the shader's display response is approximately the square root of the stored value (same convention as the customize colors / PackSqrt pattern). Every picker and palette boundary converts:
 
@@ -183,7 +185,7 @@ What the erased footprint gets filled with — the closest stand-in for what the
 
 ### Erasing the footprint (`ModGeneration/TextureCompositor.cs`, `EraseExtractedFootprint`)
 
-Used when regenerating the **cleaned source copy** (`DecalsTab.RegenerateCleanedSource`): the true pre-extraction base is loaded and every extracted layer's footprint erased. The stamp is loaded, nearest-neighbor-resized to the layer's recorded source rect (`SourceU/V/UW/UH` × map size), and for every stamp texel with **alpha ≠ 0** (content *and* the alpha-1 halo — the layer's threshold shapes only the restamp; erasing less than the whole footprint leaves the original decal's fringe speckled across the map):
+Used when regenerating the **cleaned source copy** (`ColorsetExtractionWorkflow.RegenerateCleanedSource`, `ModGeneration/ColorsetExtractionWorkflow.cs`): the true pre-extraction base is loaded and every extracted layer's footprint erased. The stamp is loaded, nearest-neighbor-resized to the layer's recorded source rect (`SourceU/V/UW/UH` × map size), and for every stamp texel with **alpha ≠ 0** (content *and* the alpha-1 halo — the layer's threshold shapes only the restamp; erasing less than the whole footprint leaves the original decal's fringe speckled across the map):
 
 ```csharp
 pixel.R = IdMapTexel.PairByte(layer.FillPair);
@@ -195,13 +197,13 @@ The cleaned copy is written to the config's `extracted/` directory (`Services/Fi
 
 ### Restamping, and why the halo never draws
 
-The extracted layer restamps through the normal `ApplyIdRemap` path with `WriteBlendFromAlpha = true`: R gets the freshly claimed pair, and G gets the stamp alpha — content weights are 128–255, so restamped texels lean toward the new pair's A row with edge blends tapering into the B (shade) half. The claimed slots are seeded from the **source** rows (`ExtractDecal`, `GetOrSeedRow(edit, table, newRow, srcRow)`), copying the authored look wholesale — specular, roughness, tile, everything — with the B half set to the A diffuse × `ShadeFactor`. Extracted layers are never re-quantized or reallocated (`ReallocateDecal` returns early on `Extracted`).
+The extracted layer restamps through the normal `ApplyIdRemap` path with `WriteBlendFromAlpha = true`: R gets the freshly claimed pair, and G gets the stamp alpha — content weights are 128–255, so restamped texels lean toward the new pair's A row with edge blends tapering into the B (shade) half. The claimed slots are seeded from the **source** rows (`ColorsetExtractionWorkflow.Extract` via `ColorsetRowLedger.GetOrSeedRow(edit, table, newRow, srcRow)`), copying the authored look wholesale — specular, roughness, tile, everything — with the B half set to the A diffuse × `ShadeFactor`. Extracted layers are never re-quantized or reallocated (`ReallocateDecal` returns early on `Extracted`).
 
 Halo texels (alpha 1) are skipped by the restamp's `source.A < AlphaThresholdByte` gate: both threshold sliders ("Shape Threshold", "Extraction Threshold" in `DecalsTab`) have a floor of 0.05, giving an effective minimum `AlphaThresholdByte` of `round(0.05 × 255) = 13`, and any threshold ≥ 2 already excludes alpha-1 texels. The guarantee is a UI floor rather than a hard clamp — only a hand-edited save with `AlphaThreshold` ≈ 0 could make halo texels pass, and no code path writes such a value.
 
 ### Temp-state lifecycle
 
-The extracted stamp is a **temp file owned by the dTexture**, not a library entry: `ExtractDecal` writes it as `{dTextureId:N}_stamp_{guid:N}.png` in the config's `extracted/` directory and records it in `layer.LocalImageFile` — re-running an extraction must never pile up duplicates in the library. **Add to Library** on the layer (`DrawIdRemapSettings` → `AddExtractedToLibrary`) is the explicit opt-in that copies the stamp into the decal library (`DecalLibrary.ImportGenerated`) and remembers the copy in `layer.LibraryCopyId`; afterwards the UI shows the library name instead of the button. The layer also records `PreExtractionSource` (the source before any extraction; a second extraction on the same texture shares the first one's true base), so removing an extracted layer either regenerates the cleaned copy from the remaining extractions or, when it was the last, restores the original capture and deletes the copy (`RestoreOrRegenerateSource`). Deleting the layer also deletes its temp stamp file.
+The extracted stamp is a **temp file owned by the dTexture**, not a library entry: `ColorsetExtractionWorkflow.Extract` writes it as `{dTextureId:N}_stamp_{guid:N}.png` in the config's `extracted/` directory and records it in `layer.LocalImageFile` — re-running an extraction must never pile up duplicates in the library. **Add to Library** on the layer (`DrawIdRemapSettings` → `ColorsetExtractionWorkflow.AddExtractedToLibrary`) is the explicit opt-in that copies the stamp into the decal library (`DecalLibrary.ImportGenerated`) and remembers the copy in `layer.LibraryCopyId`; afterwards the UI shows the library name instead of the button. The layer also records `PreExtractionSource` (the source before any extraction; a second extraction on the same texture shares the first one's true base), so removing an extracted layer either regenerates the cleaned copy from the remaining extractions or, when it was the last, restores the original capture and deletes the copy (`RestoreOrRegenerateSource`). Deleting the layer also deletes its temp stamp file.
 
 ## Verification tooling
 

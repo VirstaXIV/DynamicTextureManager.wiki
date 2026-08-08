@@ -6,7 +6,7 @@ Vanilla hair and tail materials use `hair.shpk`, which has no colorset: the shad
 
 The animated-effect conversion (`ModGeneration/AnimatedHairBuilder.cs`) replaces the material wholesale with the game's **characterscroll.shpk** — the scrolling-effect shader used by e.g. the Neo Queen's Dress — so the highlight areas of the hair become an animated emissive glow driven by a scrolling black/white effect texture. The material structure replicates a community reference material (verified byte-identical reconstruction offline); the colorset rows and animation constants are parameterized from the user's `AnimatedHairEdit` (`DTextures/Data/AnimatedHairEdit.cs`).
 
-The build path is `OverlayModManager.PrepareAnimatedHair` (stages the conversions and forces texture jobs for the hair normal/mask) and `OverlayModManager.BuildAndWriteAsync` (derives and writes the companion textures from the composited results).
+The build path is `OverlayModManager.PrepareAnimatedHair` (stages the conversions and forces texture jobs for the hair normal/mask; `ModGeneration/OverlayModManager.AnimatedHair.cs`) and `OverlayModManager.BuildAndWriteAsync` (derives and writes the companion textures from the composited results; `OverlayModManager.BuildPipeline.cs`).
 
 ## Shader-verified behavior
 
@@ -112,7 +112,7 @@ Unless `AnimatedHairEdit.OverrideHairColors` is set, `PrepareAnimatedHair` resol
 1. **The draw object's `CustomizeParameterCBuffer`** — the exact colors the shader consumes, which **includes Glamourer's advanced RGB dyes** (those never touch the customize bytes and are invisible to any palette lookup). Buffer values live in the squared domain; `HairColorReader.SqrtColor` takes `sqrt(clamp(v, 0, 1))` per channel back to the palette domain. An all-zero read is treated as "buffer unusable" (real colors are never exact zero) and falls through.
 2. **The `human.cmp` palette** — customize indices resolved through byte offsets computed from the `CmpData` struct's own component sizes and read through a bounds-checked `byte[]` (never via `MemoryMarshal`/InlineArray indexing — that path caused uncatchable access violations).
 
-The build then squares the palette-domain colors back into the colorset domain: `edit.BaseColor = live.Main²`, `edit.HighlightColor = live.Highlight²` (per channel), matching `DecalsTab.EffectiveAnimatedColors` in the UI.
+The build then squares the palette-domain colors back into the colorset domain: `edit.BaseColor = live.Main²`, `edit.HighlightColor = live.Highlight²` (per channel), matching `ColorsetColorDomain.EffectiveAnimatedColors` in the UI (`ModGeneration/ColorsetColorDomain.cs`).
 
 ## Sibling materials (multi-material hairstyles)
 

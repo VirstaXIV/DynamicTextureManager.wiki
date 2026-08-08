@@ -14,7 +14,7 @@ The projection assigns each mesh vertex a 2D coordinate `Local[i]` in the decal'
 
 ### The vertex graph
 
-The walk runs over the position-welded vertex adjacency graph built by `MaterialMesh.GetOrBuildAdjacency` (`ModGeneration/ModelUvReader.cs`):
+The walk runs over the position-welded vertex adjacency graph built by `MaterialMesh.GetOrBuildAdjacency` (`ModGeneration/MaterialMesh.cs`):
 
 - Vertices are welded by position at 0.1 mm resolution — the weld key is `(round(x·10000), round(y·10000), round(z·10000))` — so UV-seam vertex duplicates collapse into one canonical vertex and the walk crosses seams as one continuous surface.
 - Canonical vertices are connected along every triangle edge, **including non-editable context triangles** (geometry from other materials of the model set), so the walk sees the true connectivity of the underlying body even though only editable triangles are ever painted.
@@ -214,7 +214,7 @@ Depending on the layer mode (all three branches share the same footprint):
 
 ## Mesh acquisition: `ModelUvReader`
 
-`ModGeneration/ModelUvReader.cs` parses `.mdl` files via `Penumbra.GameData`'s `MdlFile` and produces a `MaterialMesh`: bind-pose positions, normals, UVs, a triangle index list, per-triangle attribute masks, part ids and editability flags, plus shape-key data — everything surface decals need for viewport picking and baking.
+`ModelUvReader` (with `ModGeneration/MdlMeshReader.cs` doing the binary decoding — see [[Models, UVs and Race Paths]]) parses `.mdl` files via `Penumbra.GameData`'s `MdlFile` and produces a `MaterialMesh` (`ModGeneration/MaterialMesh.cs`): bind-pose positions, normals, UVs, a triangle index list, per-triangle attribute masks, part ids and editability flags, plus shape-key data — everything surface decals need for viewport picking and baking.
 
 ### File resolution
 

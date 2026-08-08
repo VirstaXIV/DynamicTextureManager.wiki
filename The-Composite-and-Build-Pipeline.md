@@ -74,7 +74,7 @@ The per-texel effect shared by flat replays (`ApplyFlatEffect`) and surface bake
 
 ## The build: `OverlayModManager`
 
-`ModGeneration/OverlayModManager.cs` orchestrates generated overlay mods: building the mod folder from a dTexture's edits, registering it with Penumbra, rebuilding, deleting, and staying in sync with changes made inside Penumbra (deletions, renames, orphans).
+`OverlayModManager` orchestrates generated overlay mods. It is one class split by concern: `ModGeneration/OverlayModManager.cs` (state, services), `OverlayModManager.BuildPipeline.cs` (this section), `OverlayModManager.AnimatedHair.cs` (the conversion build — [[The Animated Effect]]), and `OverlayModManager.PenumbraSync.cs` (staying in sync with changes made inside Penumbra — [[Mod Lifecycle and Penumbra Sync]]).
 
 ### `Apply`: threading and plan
 
@@ -99,11 +99,11 @@ Texture decoding itself is `TextureIO.Load` (`ModGeneration/TextureIO.cs`): a ro
 
 In `BuildAndWriteAsync`, each texture job decodes its source, runs `compositor.CompositeFull`, and compresses via **Penumbra IPC**: `penumbra.ConvertTextureData(rgba, width, outFile, TextureType.Bc7Tex)` — the plugin ships no compressor of its own. Animated-hair companion textures follow the same pattern, except the id map and generated effect patterns are written as `TextureType.RgbaTex` (uncompressed) because the id map carries exact colorset routing bytes.
 
-The mod itself lives under the Penumbra mod root in a directory named `DTM_<incognito>` (`ModDirectoryName`; `GeneratedModPrefix = "DTM_"`), written through `ModWriter.StartBuild` / `WriteFile` / `PrepareFile` / `Commit` — the commit stamps the mod name (`DTM - <dTexture name>`) and plugin version, and deletes files not written by this build. Registration (`RegisterOrReload`) adds or reloads the mod in Penumbra, sorts it under `DynamicTextureManager/…`, and re-ensures enabled state and priority (`config.OverlayPriority`) on **every** apply — a failed or reverted setting would otherwise leave the mod built but invisible forever. The final redraw is `RedrawAll`, not just the player: body skin textures are shared, and any other actor referencing the same file (retainers, synced players) keeps the old resource alive so it never reloads.
+The mod itself lives under the Penumbra mod root in a directory named `DTM_<incognito>` (`ModDirectoryName`; `GeneratedModPrefix = "DTM_"`), written through `ModWriter.StartBuild` / `WriteFile` / `PrepareFile` / `Commit` (`ModGeneration/ModWriter.cs`) — the build writes into a temporary sibling directory, and the commit either moves the whole directory into place (fresh mod) or swaps files into the existing mod one by one, retrying with backoff on files the game still holds open, the commit stamps the mod name (`DTM - <dTexture name>`) and plugin version into `meta.json`/`default_mod.json`, and files not written by this build are deleted. Registration (`RegisterOrReload`) adds or reloads the mod in Penumbra, sorts it under `DynamicTextureManager/…`, and re-ensures enabled state and priority (`config.OverlayPriority`) on **every** apply — a failed or reverted setting would otherwise leave the mod built but invisible forever. The final redraw is `RedrawAll`, not just the player: body skin textures are shared, and any other actor referencing the same file (retainers, synced players) keeps the old resource alive so it never reloads.
 
 ### Auto-rebuild and lifecycle sync
 
-`QueueAutoApply` schedules a debounced rebuild after an edit — 1500 ms (`AutoApplyDelayMs`), only when `config.AutoReload` is on and only for dTextures that already have a built mod; the framework-update handler fires it once the delay elapses and no build is running. Penumbra events keep state honest: a mod deleted inside Penumbra clears the dTexture's build state, a renamed mod directory is followed, `ReconcileMissingMods` clears build state for mods deleted while the game was off, and `GetOrphanedMods` lists `DTM_`-prefixed mods no dTexture claims (never auto-deleted).
+Debounced auto-rebuild after edits, reaction to mods deleted or renamed inside Penumbra, orphan handling, and the enable-state/priority plumbing all live in `OverlayModManager.PenumbraSync.cs` and have their own page: [[Mod Lifecycle and Penumbra Sync]].
 
 ## The preview cache: `CompositePreviewCache`
 
